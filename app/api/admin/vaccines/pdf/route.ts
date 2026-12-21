@@ -14,6 +14,7 @@ import { createClient } from "@supabase/supabase-js"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 import { consentPdfFilename, createConsentPdf } from "@/lib/vaccine-consent-pdf"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -52,6 +53,9 @@ async function currentUser() {
 }
 
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["vaccines"])
+  if (denied) return denied
+
   try {
     const user = await currentUser()
     if (!user?.email) {

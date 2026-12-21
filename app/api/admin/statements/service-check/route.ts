@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -7,6 +8,9 @@ export const dynamic = "force-dynamic"
 // Diagnostic: shows the EXACT statement-service URL the live app is using and
 // whether the server can reach it. Open in a browser to debug config.
 export async function GET() {
+  const denied = await requireAdmin("admin-only")
+  if (denied) return denied
+
   const raw = process.env.STATEMENT_SERVICE_URL || ""
   const base = raw.replace(/\/+$/, "")
   const indexUrl = `${base}/index`

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -16,6 +17,9 @@ function admin() {
 // Returns the audit log of everyone who passed the statement gate.
 // Supports ?q=search for name/email filtering, paginated to 500 newest by default.
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["crm", "statements"])
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url)
     const q = searchParams.get("q")?.trim() || ""
@@ -46,6 +50,9 @@ export async function GET(req: NextRequest) {
 // Body: { id: string }
 // Lets admin remove a specific entry (e.g. test entries, accidental submissions).
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["crm", "statements"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const id = body.id

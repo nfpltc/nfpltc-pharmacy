@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { TOOL_SCHEMAS, executeTool } from "@/lib/admin-ai-tools"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -27,6 +28,9 @@ Rules:
 // summaries (ai_summary). The actual data (display) is collected separately
 // and returned to the UI as cards — it never goes to Groq.
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["assistant"])
+  if (denied) return denied
+
   try {
     const groqKey = process.env.GROQ_API_KEY
     if (!groqKey) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -14,6 +15,9 @@ function admin() {
 
 // GET /api/admin/chats?status=all|active|escalated|resolved
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["chats"])
+  if (denied) return denied
+
   try {
     const sb = admin()
     const status = new URL(req.url).searchParams.get("status") || "all"
@@ -60,6 +64,9 @@ export async function GET(req: NextRequest) {
 // POST /api/admin/chats — admin sends a reply or resolves
 // Body: { conversation_id, message } or { conversation_id, action: "resolve" }
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["chats"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const convId = String(body.conversation_id || "").trim()
@@ -103,6 +110,9 @@ export async function POST(req: NextRequest) {
 
 // DELETE /api/admin/chats?id=XXX
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["chats"])
+  if (denied) return denied
+
   try {
     const id = new URL(req.url).searchParams.get("id")
     if (!id) return NextResponse.json({ error: "id required" }, { status: 400 })

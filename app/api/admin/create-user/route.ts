@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["crm"])
+  if (denied) return denied
+
   try {
     const body = await req.json()
     const { account_number, dob, email, password, full_name, role } = body

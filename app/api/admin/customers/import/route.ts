@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import * as XLSX from "xlsx"
+import { requireAdmin } from "@/lib/admin-guard"
 
 function admin() {
   return createClient(
@@ -47,6 +48,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 //   - Validates rows; returns counts + sample of issues
 //   - If ?commit=1, upserts into customers table. Otherwise it's a DRY RUN preview.
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["crm"])
+  if (denied) return denied
+
   try {
     const url = new URL(req.url)
     const commit = url.searchParams.get("commit") === "1"

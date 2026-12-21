@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 function admin() {
   return createClient(
@@ -31,6 +32,9 @@ function lastDayOfMonth(period: string): string {
 // Paginated, NO upfront signed URLs (use /sign endpoint when user clicks View).
 // Query: period, search, page (1-based), page_size (default 100, max 500)
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["statements", "crm"])
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url)
     const period = searchParams.get("period")
@@ -110,6 +114,9 @@ export async function GET(req: NextRequest) {
 
 // POST - bulk upload (unchanged)
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["statements", "crm"])
+  if (denied) return denied
+
   try {
     const formData = await req.formData()
     const billingPeriod = formData.get("billing_period") as string
@@ -225,6 +232,9 @@ export async function POST(req: NextRequest) {
 
 // DELETE ?id= or ?period=
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["statements", "crm"])
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url)
     const id = searchParams.get("id")

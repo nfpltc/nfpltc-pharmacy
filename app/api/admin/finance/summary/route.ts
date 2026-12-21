@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -21,6 +22,9 @@ const n = (v: any) => (v == null ? 0 : Number(v) || 0)
 // aging buckets + overdue counts, plus overdue-by-facility for the latest month
 // and any recorded expenses.
 export async function GET() {
+  const denied = await requireAdmin(["finance"])
+  if (denied) return denied
+
   const sb = admin()
 
   // Pull only rows that carry financials (bulk-indexed statements).

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -14,6 +15,9 @@ function admin() {
 
 // GET — list default recipients
 export async function GET() {
+  const denied = await requireAdmin(["medication-tasks"])
+  if (denied) return denied
+
   try {
     const sb = admin()
     const { data, error } = await sb
@@ -29,6 +33,9 @@ export async function GET() {
 
 // POST — add a default recipient. Body: { email, name? }
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["medication-tasks"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const email = String(body.email || "").trim().toLowerCase()
@@ -50,6 +57,9 @@ export async function POST(req: NextRequest) {
 
 // DELETE — remove a default recipient. Query: ?id=XXX
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["medication-tasks"])
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url)
     const id = searchParams.get("id")

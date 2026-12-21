@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { Resend } from "resend"
 import { signUnsubscribeToken } from "@/lib/statement-email"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -32,6 +33,9 @@ const BRAND = "linear-gradient(135deg,#0EA171 0%,#0B8F79 50%,#0B7C79 100%)"
 // Body: { account_number, blog_id (optional — defaults to latest published) }
 // Sends a blog post email to one customer.
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["crm"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const account = String(body.account_number || "").trim()

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { Resend } from "resend"
 import crypto from "node:crypto"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -36,6 +37,9 @@ function escapeHtml(s: string): string {
 //   — structured rows, already mapped client-side (used by the XLSX/CSV uploader with column mapping)
 // Creates tasks + sends notification emails to default recipients.
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["medication-tasks"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
 

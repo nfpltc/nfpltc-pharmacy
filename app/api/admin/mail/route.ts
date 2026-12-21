@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { sendCustomEmail } from "@/lib/send-custom-email"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -24,6 +25,9 @@ const monthLabel = (ym: string) => {
 // Combines email_log (custom + form confirmations) with statement_email_log
 // (statement + past-due reminders) so every Resend send shows in one place.
 export async function GET() {
+  const denied = await requireAdmin(["mail"])
+  if (denied) return denied
+
   const sb = admin()
   const items: any[] = []
 
@@ -59,6 +63,9 @@ export async function GET() {
 
 // POST /api/admin/mail → send a custom email to anyone now (branded + logged).
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["mail"])
+  if (denied) return denied
+
   const b = await req.json().catch(() => ({}))
   const to = String(b.to || "").trim()
   const subject = String(b.subject || "").trim()

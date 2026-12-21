@@ -11,6 +11,7 @@ import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 import { supabaseAdmin } from "@/lib/supabaseAdmin"
 import { slugifyName } from "@/lib/team-members"
+import { requireAdmin as requirePage } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -85,6 +86,9 @@ function parseExpertise(raw: FormDataEntryValue | null): string[] {
 
 // GET /api/admin/team — list every member (visible and hidden), for the admin table.
 export async function GET() {
+  const denied = await requirePage(["team"])
+  if (denied) return denied
+
   if (!(await requireAdmin())) return NextResponse.json({ error: "Not authorized" }, { status: 403 })
 
   const { data, error } = await supabaseAdmin()
@@ -98,6 +102,9 @@ export async function GET() {
 
 // POST /api/admin/team — create a member. multipart/form-data with an optional "photo" file.
 export async function POST(req: NextRequest) {
+  const denied = await requirePage(["team"])
+  if (denied) return denied
+
   if (!(await requireAdmin())) return NextResponse.json({ error: "Not authorized" }, { status: 403 })
 
   try {
@@ -148,6 +155,9 @@ export async function POST(req: NextRequest) {
 // every other field optional (only fields present in the form are updated).
 // A photo file replaces the existing photo; omit it to keep the current one.
 export async function PATCH(req: NextRequest) {
+  const denied = await requirePage(["team"])
+  if (denied) return denied
+
   if (!(await requireAdmin())) return NextResponse.json({ error: "Not authorized" }, { status: 403 })
 
   try {
@@ -192,6 +202,9 @@ export async function PATCH(req: NextRequest) {
 
 // DELETE /api/admin/team?id=<uuid>
 export async function DELETE(req: NextRequest) {
+  const denied = await requirePage(["team"])
+  if (denied) return denied
+
   if (!(await requireAdmin())) return NextResponse.json({ error: "Not authorized" }, { status: 403 })
 
   const id = new URL(req.url).searchParams.get("id")

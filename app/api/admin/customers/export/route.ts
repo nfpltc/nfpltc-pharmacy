@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 function admin() {
   return createClient(
@@ -19,6 +20,9 @@ function csvEscape(v: any): string {
 }
 
 export async function GET(_req: NextRequest) {
+  const denied = await requireAdmin(["crm"])
+  if (denied) return denied
+
   try {
     const sb = admin()
     // Paginate past 1000 row cap

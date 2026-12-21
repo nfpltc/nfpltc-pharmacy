@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { Resend } from "resend"
 import { renderOverdueEmail, formatBillingPeriodLabel, signUnsubscribeToken } from "@/lib/statement-email"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -25,6 +26,9 @@ const num = (v: any) => (v == null ? 0 : Number(v) || 0)
 // or the per-customer button. When account_number is given, sends to just that
 // one customer (bucket ignored) — used by the button on the admin customer page.
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["finance", "crm"])
+  if (denied) return denied
+
   const b = await req.json().catch(() => ({}))
   const month = String(b.month || "")
   const account = typeof b.account_number === "string" && b.account_number.trim() ? b.account_number.trim() : null

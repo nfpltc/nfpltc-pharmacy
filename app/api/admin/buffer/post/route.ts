@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createPost, type BufferMode } from "@/lib/social/buffer"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -10,6 +11,9 @@ export const maxDuration = 30
 // WITHOUT posting. Confirms which build is live and that required fields
 // (schedulingType, assets) are present. Remove with the introspect endpoint.
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const sp = new URL(req.url).searchParams
   const mode = (["shareNow", "addToQueue", "shareNext", "customScheduled"].includes(sp.get("mode") || "")
     ? sp.get("mode") : "shareNow") as BufferMode
@@ -26,6 +30,9 @@ export async function GET(req: NextRequest) {
 // POST /api/admin/buffer/post → post directly to Buffer.
 // Body: { channelId, text, imageUrl?, mode?, dueAt? }  (default mode shareNow)
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const b = await req.json().catch(() => ({}))
   const channelId = String(b.channelId || "")
   const text = String(b.text || "")

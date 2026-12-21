@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { Resend } from "resend"
 import crypto from "node:crypto"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -31,6 +32,9 @@ function escapeHtml(s: string): string {
 
 // ── GET: list tasks (optional ?status=pending|completed|cancelled) ─────────
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["medication-tasks", "crm"])
+  if (denied) return denied
+
   try {
     const sb = admin()
     const { searchParams } = new URL(req.url)
@@ -75,6 +79,9 @@ export async function GET(req: NextRequest) {
 //         comments?, priority?, recipients: [{email, name?}], created_by? }
 // (Legacy: a single `medication` string is still accepted and wrapped.)
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["medication-tasks", "crm"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const patient_name = String(body.patient_name || "").trim()
@@ -210,6 +217,9 @@ export async function POST(req: NextRequest) {
 // ── PATCH: admin actions — complete, cancel, or edit a task ────────────────
 // Body: { id, action: "complete" | "cancel" | "edit", by?, ...editFields }
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin(["medication-tasks", "crm"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const id = String(body.id || "").trim()
@@ -278,6 +288,9 @@ export async function PATCH(req: NextRequest) {
 // ── DELETE: remove a task + its recipients ─────────────────────────────────
 // Query: ?id=XXX
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["medication-tasks", "crm"])
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url)
     const idParam = searchParams.get("id")?.trim()

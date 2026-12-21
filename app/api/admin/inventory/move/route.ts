@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -16,6 +17,9 @@ function admin() {
 
 // GET /api/admin/inventory/move?item_id=X&limit=20  — recent movements for an item or all
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["inventory"])
+  if (denied) return denied
+
   try {
     const sb = admin()
     const { searchParams } = new URL(req.url)
@@ -41,6 +45,9 @@ export async function GET(req: NextRequest) {
 // Body: { item_id, action, quantity, notes?, location? }
 // Updates the relevant column in inventory_items atomically
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["inventory"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const itemId = String(body.item_id || "").trim()

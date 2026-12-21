@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 import { Resend } from "resend"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -10,6 +11,9 @@ export const dynamic = "force-dynamic"
 // POST /api/admin/users/change-password
 // Body: { new_password }
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin([])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const newPassword = String(body.new_password || "")

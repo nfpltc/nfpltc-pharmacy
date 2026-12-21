@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { generateAdminSuggestion } from "@/lib/chat-ai"
 import type { ChatMessage } from "@/lib/chat-ai"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -17,6 +18,9 @@ function admin() {
 // GET /api/admin/chats/suggest?conversation_id=X
 // Returns an AI-suggested reply based on the conversation history
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["chats"])
+  if (denied) return denied
+
   try {
     const convId = new URL(req.url).searchParams.get("conversation_id")?.trim()
     if (!convId) return NextResponse.json({ error: "conversation_id required" }, { status: 400 })
@@ -47,6 +51,9 @@ export async function GET(req: NextRequest) {
 // POST /api/admin/chats/suggest — rewrite/polish a draft
 // Body: { draft, conversation_id }
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["chats"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const draft = String(body.draft || "").trim()

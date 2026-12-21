@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { sendCustomEmail } from "@/lib/send-custom-email"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -17,6 +18,9 @@ const emailOk = (s: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)
 
 // GET → pending drafts / scheduled / failed emails (not yet sent).
 export async function GET() {
+  const denied = await requireAdmin(["mail"])
+  if (denied) return denied
+
   const sb = admin()
   const { data, error } = await sb.from("email_outbox")
     .select("id, to_email, to_name, subject, message, status, send_at, repeat, error, updated_at")
@@ -28,6 +32,9 @@ export async function GET() {
 
 // POST { action: 'save' | 'schedule' | 'send' | 'delete', ... }
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["mail"])
+  if (denied) return denied
+
   const sb = admin()
   const b = await req.json().catch(() => ({}))
   const action = b.action

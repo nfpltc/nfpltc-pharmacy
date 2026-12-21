@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { groqChat, parseJson } from "@/lib/social/groq"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -9,6 +10,9 @@ export const maxDuration = 30
 // Body: { topic, audience?, goal?, tone?, voice? }
 // Returns: { linkedin, x, instagram, image_query, image_prompt }
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const b = await req.json().catch(() => ({}))
   const topic = String(b.topic || "").trim()
   if (!topic) return NextResponse.json({ error: "Enter a topic." }, { status: 400 })

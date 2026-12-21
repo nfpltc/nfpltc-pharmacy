@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { Resend } from "resend"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -17,6 +18,9 @@ const ALL_PAGES = ["dashboard","crm","statements","medication-tasks","chats","bl
 
 // GET /api/admin/users — list all admin users
 export async function GET() {
+  const denied = await requireAdmin("admin-only")
+  if (denied) return denied
+
   try {
     const sb = admin()
     const { data, error } = await sb.from("admin_users").select("*").order("created_at")
@@ -30,6 +34,9 @@ export async function GET() {
 // POST /api/admin/users — create a new admin/staff user
 // Body: { email, name, password, role, allowed_pages }
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin("admin-only")
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const email = String(body.email || "").trim().toLowerCase()
@@ -75,6 +82,9 @@ export async function POST(req: NextRequest) {
 // PATCH /api/admin/users — update user
 // Body: { id, name?, role?, allowed_pages?, active?, reset_password? }
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin("admin-only")
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const id = String(body.id || "").trim()
@@ -114,6 +124,9 @@ export async function PATCH(req: NextRequest) {
 
 // DELETE /api/admin/users?id=XXX
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin("admin-only")
+  if (denied) return denied
+
   try {
     const id = new URL(req.url).searchParams.get("id")?.trim()
     if (!id) return NextResponse.json({ error: "id required" }, { status: 400 })

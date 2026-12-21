@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 
@@ -13,6 +14,9 @@ function admin() {
 
 // GET — return recent email log entries; supports filtering by period & status
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["statements"])
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url)
     const period = searchParams.get("period")

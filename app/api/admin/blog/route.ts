@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 function admin() {
   return createClient(
@@ -10,6 +11,9 @@ function admin() {
 }
 
 export async function GET() {
+  const denied = await requireAdmin(["blog"])
+  if (denied) return denied
+
   try {
     const { data, error } = await admin()
       .from("blog_posts")
@@ -23,6 +27,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["blog"])
+  if (denied) return denied
+
   try {
     const formData = await req.formData()
     const sb = admin()
@@ -66,6 +73,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin(["blog"])
+  if (denied) return denied
+
   try {
     const formData = await req.formData()
     const id = formData.get("id") as string
@@ -112,6 +122,9 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["blog"])
+  if (denied) return denied
+
   try {
     const id = new URL(req.url).searchParams.get("id")
     if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 })

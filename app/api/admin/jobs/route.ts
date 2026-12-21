@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 function admin() {
   return createClient(
@@ -10,6 +11,9 @@ function admin() {
 }
 
 export async function GET() {
+  const denied = await requireAdmin(["jobs"])
+  if (denied) return denied
+
   try {
     const { data, error } = await admin()
       .from("jobs")
@@ -23,6 +27,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["jobs"])
+  if (denied) return denied
+
   try {
     const body = await req.json()
     const { title, department, location, type, description, responsibilities, requirements, benefits, salary_range, status } = body
@@ -50,6 +57,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin(["jobs"])
+  if (denied) return denied
+
   try {
     const body = await req.json()
     const { id, ...updates } = body
@@ -67,6 +77,9 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["jobs"])
+  if (denied) return denied
+
   try {
     const id = new URL(req.url).searchParams.get("id")
     if (!id) return NextResponse.json({ error: "Job ID required" }, { status: 400 })

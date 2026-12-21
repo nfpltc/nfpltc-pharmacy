@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -15,6 +16,9 @@ function admin() {
 // GET — list all active catalog medications (for the search/select dropdown)
 // Optional ?search=term for filtering
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["medication-tasks"])
+  if (denied) return denied
+
   try {
     const sb = admin()
     const search = new URL(req.url).searchParams.get("search")?.trim()
@@ -30,6 +34,9 @@ export async function GET(req: NextRequest) {
 
 // POST — add a medication to the catalog. Body: { name, default_dose?, instructions? }
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["medication-tasks"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const name = String(body.name || "").trim()
@@ -50,6 +57,9 @@ export async function POST(req: NextRequest) {
 
 // DELETE — remove from catalog. Query: ?id=XXX
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["medication-tasks"])
+  if (denied) return denied
+
   try {
     const id = new URL(req.url).searchParams.get("id")?.trim()
     if (!id) return NextResponse.json({ error: "id is required" }, { status: 400 })

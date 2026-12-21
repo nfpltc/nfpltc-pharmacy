@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { parseJson } from "@/lib/social/groq"
 import { toVisionDataUrl } from "@/lib/social/image-fetch"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -118,6 +119,9 @@ const isComplete = (p: any) => p && p.linkedin && p.x && p.instagram
 // Body: { imageUrl, tone? } → { linkedin, x, instagram, alt }
 // Looks at the image and writes three platform-native posts inspired by it.
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const key = process.env.GROQ_API_KEY
   if (!key) return NextResponse.json({ error: "AI is not configured (GROQ_API_KEY)." }, { status: 500 })
 

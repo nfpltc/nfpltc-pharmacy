@@ -2,12 +2,16 @@ import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { createServerClient, type CookieOptions } from "@supabase/ssr"
 import { cookies } from "next/headers"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 // GET /api/admin/users/me — returns current logged-in user's info + permissions
 export async function GET() {
+  const denied = await requireAdmin([])
+  if (denied) return denied
+
   try {
     const maybeStore = cookies() as any
     const cookieStore = typeof maybeStore?.then === "function" ? await maybeStore : maybeStore

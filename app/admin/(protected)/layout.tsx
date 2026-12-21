@@ -44,7 +44,11 @@ export default async function AdminProtectedLayout({ children }: { children: Rea
         .select("role, allowed_pages, active")
         .eq("email", user.email)
         .maybeSingle()
-      if (adminUser && adminUser.role !== "admin") {
+      if (!adminUser) {
+        // Customer portal accounts are never admins (middleware redirects them too)
+        const { data: profile } = await sb.from("profiles").select("id").eq("id", user.id).maybeSingle()
+        if (profile) allowedPages = []
+      } else if (adminUser.role !== "admin") {
         allowedPages = adminUser.active ? adminUser.allowed_pages || [] : []
       }
     } catch {}

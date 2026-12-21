@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { groqChat } from "@/lib/social/groq"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -10,6 +11,9 @@ const LIMITS: Record<string, number> = { linkedin: 3000, x: 270, instagram: 2000
 // POST /api/admin/social-rewrite
 // Body: { text, instruction, platform? } → { text }
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const b = await req.json().catch(() => ({}))
   const text = String(b.text || "").trim()
   const instruction = String(b.instruction || "").trim()

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -16,6 +17,9 @@ const GROQ_MODEL = "openai/gpt-oss-120b"
 // No PHI is sent — only the admin's own draft text. The customer's name/email
 // is merged later when the email is actually sent (server-side), not here.
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["crm", "mail", "medication-tasks"])
+  if (denied) return denied
+
   try {
     const groqKey = process.env.GROQ_API_KEY
     if (!groqKey) {

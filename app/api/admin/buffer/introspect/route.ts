@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { bufferGql } from "@/lib/social/buffer"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -45,6 +46,9 @@ const ONE_TYPE = `query($name: String!) {
 }`
 
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const single = new URL(req.url).searchParams.get("type")
 
   if (single) {
