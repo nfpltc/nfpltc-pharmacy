@@ -21,6 +21,11 @@ const PATH_PAGE_MAP: { prefix: string; key: string }[] = [
   { prefix: "/admin/medication-tasks", key: "medication-tasks" },
   { prefix: "/admin/bills", key: "statements" },
   { prefix: "/admin/subscribers", key: "crm" },
+  { prefix: "/admin/social", key: "social" },
+  { prefix: "/admin/forms", key: "forms" },
+  { prefix: "/admin/finance", key: "finance" },
+  { prefix: "/admin/mail", key: "mail" },
+  { prefix: "/admin/settings", key: "settings" },
 ]
 
 export async function middleware(req: NextRequest) {
