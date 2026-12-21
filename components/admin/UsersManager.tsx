@@ -8,6 +8,7 @@ const PAGE_LABELS: Record<string, string> = {
   enrollments: "Enrollments", contacts: "Contacts", "credit-cards": "Credit Cards",
   vaccines: "Vaccines", jobs: "Jobs", candidates: "Candidates",
   assistant: "AI Assistant", social: "Social", settings: "Settings", users: "User Management",
+  team: "Team", inventory: "Inventory", forms: "Forms", finance: "Money", mail: "Email",
 }
 
 interface AdminUser {

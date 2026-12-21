@@ -13,7 +13,7 @@ function admin() {
   )
 }
 
-const ALL_PAGES = ["dashboard","crm","statements","medication-tasks","chats","blog","team","enrollments","contacts","credit-cards","vaccines","jobs","candidates","assistant","users","inventory"]
+const ALL_PAGES = ["dashboard","crm","statements","medication-tasks","chats","blog","team","enrollments","contacts","credit-cards","vaccines","jobs","candidates","assistant","users","inventory","social","forms","finance","mail","settings"]
 
 // GET /api/admin/users — list all admin users
 export async function GET() {
