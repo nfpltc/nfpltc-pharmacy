@@ -216,7 +216,7 @@ export default function MailPage() {
           <div className="mb-4 flex items-center gap-2">
             <div className="relative min-w-[240px] flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search recipient, subject, type…"
+              <input aria-label="Search sent email" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search recipient, subject, type…"
                 className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
             <button onClick={load} className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 hover:bg-gray-50"><RefreshCw className="h-4 w-4" /> Refresh</button>
@@ -257,7 +257,7 @@ export default function MailPage() {
               {/* To with CRM autocomplete */}
               <div className="relative">
                 <label className="mb-1 block text-xs font-medium text-gray-500">To</label>
-                <input value={to}
+                <input aria-label="To" value={to}
                   onChange={(e) => { setTo(e.target.value); setShowSug(true) }}
                   onFocus={() => setShowSug(true)}
                   onBlur={() => setTimeout(() => setShowSug(false), 150)}
@@ -279,13 +279,13 @@ export default function MailPage() {
 
               <div>
                 <label className="mb-1 block text-xs font-medium text-gray-500">Subject</label>
-                <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Subject line"
+                <input aria-label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Subject line"
                   className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
 
               <div>
                 <label className="mb-1 block text-xs font-medium text-gray-500">Message</label>
-                <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={8} placeholder="Write your message, or jot a quick note and let AI draft it…"
+                <textarea aria-label="Message" value={message} onChange={(e) => setMessage(e.target.value)} rows={8} placeholder="Write your message, or jot a quick note and let AI draft it…"
                   className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <button onClick={() => aiAssist("polish")} disabled={busy === "ai"} className="inline-flex items-center gap-1.5 rounded-lg border border-purple-300 bg-purple-50 px-3 py-1.5 text-xs font-medium text-purple-700 hover:bg-purple-100 disabled:opacity-50" title="Clean up grammar + subject">
@@ -302,10 +302,10 @@ export default function MailPage() {
               <div className="rounded-lg border border-gray-100 bg-gray-50/70 p-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-500"><CalendarClock className="h-3.5 w-3.5" /> Schedule</span>
-                  <input type="datetime-local" value={scheduleAt} onChange={(e) => setScheduleAt(e.target.value)}
+                  <input type="datetime-local" aria-label="Schedule date and time" value={scheduleAt} onChange={(e) => setScheduleAt(e.target.value)}
                     className="rounded-lg border border-gray-200 px-2 py-1.5 text-xs" />
                   <span className="inline-flex items-center gap-1 text-xs text-gray-400"><Repeat className="h-3.5 w-3.5" /></span>
-                  <select value={repeat} onChange={(e) => setRepeat(e.target.value)} className="rounded-lg border border-gray-200 px-2 py-1.5 text-xs">
+                  <select aria-label="Repeat" value={repeat} onChange={(e) => setRepeat(e.target.value)} className="rounded-lg border border-gray-200 px-2 py-1.5 text-xs">
                     <option value="none">Once</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
                   </select>
                   <button onClick={() => saveOrSchedule("schedule")} disabled={!canCompose || !scheduleAt || busy === "schedule"}
@@ -351,9 +351,9 @@ export default function MailPage() {
                       : <span className="rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-600">Draft</span>}
                     </div>
                     <div className="flex items-center gap-1">
-                      <button onClick={() => editOutbox(o)} title="Edit" className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100"><Pencil className="h-4 w-4" /></button>
-                      <button onClick={() => outboxAction("send", o.id)} disabled={sendingId === o.id} title="Send now" className="rounded-lg p-1.5 text-emerald-600 hover:bg-emerald-50 disabled:opacity-40">{sendingId === o.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}</button>
-                      <button onClick={() => outboxAction("delete", o.id)} title="Delete" className="rounded-lg p-1.5 text-red-500 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
+                      <button onClick={() => editOutbox(o)} title="Edit" aria-label={`Edit email to ${o.to_email}: ${o.subject || "(no subject)"}`} className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100"><Pencil className="h-4 w-4" /></button>
+                      <button onClick={() => outboxAction("send", o.id)} disabled={sendingId === o.id} title="Send now" aria-label={`Send now: email to ${o.to_email}, ${o.subject || "(no subject)"}`} className="rounded-lg p-1.5 text-emerald-600 hover:bg-emerald-50 disabled:opacity-40">{sendingId === o.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}</button>
+                      <button onClick={() => outboxAction("delete", o.id)} title="Delete" aria-label={`Delete email to ${o.to_email}: ${o.subject || "(no subject)"}`} className="rounded-lg p-1.5 text-red-500 hover:bg-red-50"><Trash2 className="h-4 w-4" /></button>
                     </div>
                   </div>
                 ))}
@@ -372,7 +372,7 @@ export default function MailPage() {
                 <h3 className="truncate text-sm font-semibold text-gray-900">{body?.subject || viewing.subject}</h3>
                 <p className="mt-0.5 truncate text-xs text-gray-500">To {viewing.to || body?.to || "—"} · {fmt(viewing.date)}</p>
               </div>
-              <button onClick={() => setViewing(null)} title="Close" className="shrink-0 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"><X className="h-5 w-5" /></button>
+              <button onClick={() => setViewing(null)} title="Close" aria-label="Close email" className="shrink-0 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"><X className="h-5 w-5" /></button>
             </div>
             <div className="min-h-0 flex-1 overflow-auto bg-gray-50 p-4">
               {bodyLoading ? <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-gray-400" /></div> :

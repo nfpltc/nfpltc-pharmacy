@@ -417,15 +417,15 @@ export default function SocialEditor() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={drip.enabled} onChange={(e) => toggleDrip(e.target.checked)}
+              <input type="checkbox" aria-label="Daily Auto-Post enabled" checked={drip.enabled} onChange={(e) => toggleDrip(e.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500" />
               <span className={drip.enabled ? "font-medium text-emerald-700" : "text-gray-500"}>{drip.enabled ? "Enabled" : "Disabled"}</span>
             </label>
-            <select value={drip.tone} onChange={(e) => updateDripTone(e.target.value)}
+            <select aria-label="Daily Auto-Post tone" value={drip.tone} onChange={(e) => updateDripTone(e.target.value)}
               className="rounded-lg border border-gray-200 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
               {TONES.map((t) => <option key={t}>{t}</option>)}
             </select>
-            <button onClick={runDripNow} disabled={dripRunning}
+            <button onClick={runDripNow} disabled={dripRunning} aria-label="Run now: Daily Auto-Post"
               className="inline-flex items-center gap-1.5 rounded-lg border border-purple-300 bg-purple-50 px-3 py-1.5 text-xs font-medium text-purple-700 hover:bg-purple-100 disabled:opacity-60">
               {dripRunning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />} Run now
             </button>
@@ -443,13 +443,13 @@ export default function SocialEditor() {
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[240px]">
             <label className="mb-1 block text-xs font-medium text-gray-500">Topic</label>
-            <input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. why medication reviews matter for seniors"
+            <input aria-label="Topic" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. why medication reviews matter for seniors"
               onKeyDown={(e) => e.key === "Enter" && compose()}
               className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-gray-500">Tone</label>
-            <select value={tone} onChange={(e) => setTone(e.target.value)} className="rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <select aria-label="Tone" value={tone} onChange={(e) => setTone(e.target.value)} className="rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
               {TONES.map((t) => <option key={t}>{t}</option>)}
             </select>
           </div>
@@ -462,7 +462,7 @@ export default function SocialEditor() {
         <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50/60 p-3">
           <div className="flex flex-wrap items-start gap-3">
             {imageUrl ? (
-              <button type="button" onClick={() => setLightboxUrl(imageUrl)} title="View full image"
+              <button type="button" onClick={() => setLightboxUrl(imageUrl)} title="View full image" aria-label="View full image"
                 className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-lg">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={imageUrl} alt="" className="h-20 w-20 object-cover" />
@@ -481,7 +481,7 @@ export default function SocialEditor() {
             <div className="flex flex-col gap-2">
               {/* Create with AI / find on Unsplash */}
               <div className="flex items-center gap-2">
-                <select value={imageProvider} onChange={(e) => setImageProvider(e.target.value as any)} className="rounded-lg border border-gray-200 px-2 py-1.5 text-xs">
+                <select aria-label="Image source" value={imageProvider} onChange={(e) => setImageProvider(e.target.value as any)} className="rounded-lg border border-gray-200 px-2 py-1.5 text-xs">
                   <option value="auto">Auto</option><option value="fal">AI (fal.ai)</option><option value="unsplash">Unsplash</option>
                 </select>
                 <button onClick={genImage} disabled={imgLoading} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-60">
@@ -525,7 +525,7 @@ export default function SocialEditor() {
                     <Save className="h-3.5 w-3.5" /> Save
                   </button>
                 )}
-                {imageUrl && <button onClick={() => { setImageUrl(""); setImageCredit(null) }} title="Remove image" className="text-gray-400 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>}
+                {imageUrl && <button onClick={() => { setImageUrl(""); setImageCredit(null) }} title="Remove image" aria-label="Remove image" className="text-gray-400 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>}
               </div>
             </div>
           </div>
@@ -540,7 +540,9 @@ export default function SocialEditor() {
                   {library.map((img) => (
                     <div key={img.id} className="group relative shrink-0">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={img.url} alt={img.filename || ""} onClick={() => { setImageUrl(img.url); setImageCredit(null) }}
+                      <img src={img.url} alt={`Use saved image ${img.filename || ""}`.trim()} role="button" tabIndex={0}
+                        onClick={() => { setImageUrl(img.url); setImageCredit(null) }}
+                        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setImageUrl(img.url); setImageCredit(null) } }}
                         className={`h-28 w-28 cursor-pointer rounded-lg object-cover ring-2 ${imageUrl === img.url ? "ring-emerald-500" : "ring-transparent hover:ring-gray-300"}`} />
                       <button onClick={() => setLightboxUrl(img.url)} title="View full image"
                         className="absolute -left-1.5 -top-1.5 hidden rounded-full bg-white p-1 text-gray-600 shadow ring-1 ring-gray-200 group-hover:block">
@@ -598,7 +600,7 @@ export default function SocialEditor() {
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-gray-700">Queue ({queue.filter((q) => q.status === "pending").length} pending)</h2>
             <div className="flex gap-2">
-              <button onClick={loadQueue} className="text-gray-400 hover:text-gray-700"><RefreshCw className="h-4 w-4" /></button>
+              <button onClick={loadQueue} title="Refresh queue" aria-label="Refresh queue" className="text-gray-400 hover:text-gray-700"><RefreshCw className="h-4 w-4" /></button>
               <button onClick={() => queueAction("process-due")} disabled={processing} className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1 text-xs text-gray-600 hover:bg-gray-50 disabled:opacity-60">
                 {processing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />} Process due
               </button>
@@ -621,8 +623,8 @@ export default function SocialEditor() {
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
-                    {q.status !== "sent" && <button onClick={() => queueAction("post-now", q.id)} title="Post now" className="text-emerald-600 hover:text-emerald-800"><Send className="h-3.5 w-3.5" /></button>}
-                    <button onClick={() => queueAction("delete", q.id)} title="Delete" className="text-gray-400 hover:text-red-600"><Trash2 className="h-3.5 w-3.5" /></button>
+                    {q.status !== "sent" && <button onClick={() => queueAction("post-now", q.id)} title="Post now" aria-label={`Post now: queued ${q.platform} post`} className="text-emerald-600 hover:text-emerald-800"><Send className="h-3.5 w-3.5" /></button>}
+                    <button onClick={() => queueAction("delete", q.id)} title="Delete" aria-label={`Delete queued ${q.platform} post`} className="text-gray-400 hover:text-red-600"><Trash2 className="h-3.5 w-3.5" /></button>
                   </div>
                 </li>
               ))}
@@ -637,7 +639,7 @@ export default function SocialEditor() {
               {drafts.map((d) => (
                 <li key={d.id} className="flex items-center gap-2 border-b border-gray-100 pb-2 last:border-0">
                   <button onClick={() => loadDraft(d)} className="min-w-0 flex-1 truncate text-left text-sm text-gray-700 hover:text-emerald-700">{d.topic || "(untitled)"}</button>
-                  <button onClick={() => deleteDraft(d.id)} className="text-gray-400 hover:text-red-600"><Trash2 className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => deleteDraft(d.id)} title="Delete draft" aria-label={`Delete draft ${d.topic || "(untitled)"}`} className="text-gray-400 hover:text-red-600"><Trash2 className="h-3.5 w-3.5" /></button>
                 </li>
               ))}
             </ul>
@@ -667,7 +669,7 @@ function PlatformCard(props: {
         <span className={`text-xs tabular-nums ${over ? "text-red-500 font-semibold" : "text-gray-400"}`}>{text.length}/{p.limit}</span>
       </div>
 
-      <select value={selected} onChange={(e) => props.onSelect(e.target.value)} className="mb-2 w-full rounded-lg border border-gray-200 px-2 py-1.5 text-xs">
+      <select aria-label={`${p.label} account`} value={selected} onChange={(e) => props.onSelect(e.target.value)} className="mb-2 w-full rounded-lg border border-gray-200 px-2 py-1.5 text-xs">
         {channels.length === 0 ? <option value="">No channel connected</option> : channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
       </select>
 
@@ -688,7 +690,7 @@ function PlatformCard(props: {
         </div>
       )}
 
-      <textarea value={text} onChange={(e) => props.onText(e.target.value)} rows={7}
+      <textarea aria-label={`${p.label} post text`} value={text} onChange={(e) => props.onText(e.target.value)} rows={7}
         placeholder={`${p.label} post…`}
         className="w-full flex-1 resize-y rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
 
@@ -702,14 +704,14 @@ function PlatformCard(props: {
       </div>
 
       <div className="mt-3 flex items-center gap-1.5">
-        <button onClick={props.onPostNow} disabled={busy} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-60">
+        <button onClick={props.onPostNow} disabled={busy} aria-label={`Post now to ${p.label}`} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-60">
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />} Post now
         </button>
-        <button onClick={props.onQueue} disabled={busy} className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-2 text-xs text-gray-600 hover:bg-gray-50 disabled:opacity-60" title="Queue in 1 minute"><Clock className="h-3.5 w-3.5" /></button>
+        <button onClick={props.onQueue} disabled={busy} className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-2 text-xs text-gray-600 hover:bg-gray-50 disabled:opacity-60" title="Queue in 1 minute" aria-label={`Queue ${p.label} post in 1 minute`}><Clock className="h-3.5 w-3.5" /></button>
       </div>
       <div className="mt-1.5 flex items-center gap-1.5">
-        <input type="datetime-local" value={props.scheduleValue} onChange={(e) => props.onSchedule(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-gray-200 px-2 py-1 text-[11px]" />
-        <button onClick={props.onScheduleSubmit} disabled={busy} className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-[11px] text-gray-600 hover:bg-gray-50 disabled:opacity-60"><CalendarClock className="h-3.5 w-3.5" /> Schedule</button>
+        <input type="datetime-local" aria-label={`${p.label} schedule date and time`} value={props.scheduleValue} onChange={(e) => props.onSchedule(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-gray-200 px-2 py-1 text-[11px]" />
+        <button onClick={props.onScheduleSubmit} disabled={busy} aria-label={`Schedule ${p.label} post`} className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-[11px] text-gray-600 hover:bg-gray-50 disabled:opacity-60"><CalendarClock className="h-3.5 w-3.5" /> Schedule</button>
       </div>
     </div>
   )
