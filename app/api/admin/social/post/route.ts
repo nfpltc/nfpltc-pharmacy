@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { postSocial, socialConfigured } from "@/lib/social/post-social"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -19,6 +20,9 @@ const ALL_PLATFORMS = ["facebook", "instagram", "linkedin"]
 
 // GET /api/admin/social/post → recent post history
 export async function GET() {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   try {
     const { data, error } = await admin()
       .from("social_posts")
@@ -38,6 +42,9 @@ export async function GET() {
 //   image (File, optional)
 //   image_url (string, optional — used if no file is uploaded)
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   try {
     const form = await req.formData()
     const sb = admin()

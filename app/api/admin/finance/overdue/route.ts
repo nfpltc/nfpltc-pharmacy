@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -18,6 +19,9 @@ const num = (v: any) => (v == null ? 0 : Number(v) || 0)
 // Overdue customers for a month (optionally one aging bucket), joined with their
 // email + opt-out status so we know who can be emailed.
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["finance"])
+  if (denied) return denied
+
   const sb = admin()
   const sp = new URL(req.url).searchParams
   let month = sp.get("month") || ""

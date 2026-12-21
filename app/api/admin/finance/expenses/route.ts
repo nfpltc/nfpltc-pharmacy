@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -16,6 +17,9 @@ const CATEGORIES = ["Payroll", "Rent", "Inventory", "Utilities", "Other"]
 
 // GET /api/admin/finance/expenses  -> all expenses
 export async function GET() {
+  const denied = await requireAdmin(["finance"])
+  if (denied) return denied
+
   const { data, error } = await admin().from("pharmacy_expenses").select("*").order("month_ym", { ascending: false })
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ expenses: data })
@@ -23,6 +27,9 @@ export async function GET() {
 
 // POST /api/admin/finance/expenses  { month_ym, category, label?, amount }
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["finance"])
+  if (denied) return denied
+
   const b = await req.json().catch(() => ({}))
   const month_ym = String(b.month_ym || "").trim()
   const amount = Number(b.amount)
@@ -37,6 +44,9 @@ export async function POST(req: NextRequest) {
 
 // DELETE /api/admin/finance/expenses?id=
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["finance"])
+  if (denied) return denied
+
   const id = new URL(req.url).searchParams.get("id")
   if (!id) return NextResponse.json({ error: "id required" }, { status: 400 })
   const { error } = await admin().from("pharmacy_expenses").delete().eq("id", id)

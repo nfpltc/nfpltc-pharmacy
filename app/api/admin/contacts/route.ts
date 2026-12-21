@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 function admin() {
   return createClient(
@@ -10,6 +11,9 @@ function admin() {
 }
 
 export async function GET() {
+  const denied = await requireAdmin(["contacts"])
+  if (denied) return denied
+
   try {
     const { data, error } = await admin().from("contact_submissions").select("*").order("created_at", { ascending: false })
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
@@ -18,6 +22,9 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin(["contacts"])
+  if (denied) return denied
+
   try {
     const body = await req.json()
     // Accept the id from the query string (how the client sends it) or the body.
@@ -32,6 +39,9 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
+  const denied = await requireAdmin(["contacts"])
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url); const id = searchParams.get("id")
     if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 })
@@ -43,6 +53,9 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["contacts"])
+  if (denied) return denied
+
   try {
     const id = new URL(req.url).searchParams.get("id")
     if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 })

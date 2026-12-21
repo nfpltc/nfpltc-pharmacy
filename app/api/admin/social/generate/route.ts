@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -14,6 +15,9 @@ const GROQ_MODEL = "openai/gpt-oss-120b"
 // Drafts a social caption in North Falmouth Pharmacy's voice from a short
 // topic/instruction. No PHI is sent — only the admin's topic text.
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   try {
     const groqKey = process.env.GROQ_API_KEY
     if (!groqKey) {

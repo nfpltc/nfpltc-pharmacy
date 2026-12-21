@@ -35,13 +35,10 @@ export async function middleware(req: NextRequest) {
   if (!pathname.startsWith("/admin") || pathname.startsWith("/admin/login") || pathname.startsWith("/admin/logout")) {
     return NextResponse.next()
   }
-  // The dashboard itself (/admin exactly) is always visible — it self-filters its sidebar
-  if (pathname === "/admin") {
-    return NextResponse.next()
-  }
-
-  const match = PATH_PAGE_MAP.find(m => pathname.startsWith(m.prefix))
-  if (!match) return NextResponse.next() // unknown/new admin path — allow (fail-open for pages not yet mapped)
+  // The dashboard itself (/admin exactly) and unmapped admin paths need no
+  // specific page key, but still go through the account checks below so a
+  // customer portal account or a deactivated user can't open them.
+  const match = pathname === "/admin" ? undefined : PATH_PAGE_MAP.find(m => pathname.startsWith(m.prefix))
 
   const res = NextResponse.next()
 
@@ -75,8 +72,25 @@ export async function middleware(req: NextRequest) {
     const rows = await lookupRes.json()
     const list: any[] = Array.isArray(rows) ? rows : (rows ? [rows] : [])
 
-    // No admin_users record = backward-compatible full access (legacy admin accounts)
-    if (list.length === 0) return res
+    // No admin_users record: a customer portal account (has a profiles row) is
+    // never an admin; anything else is a legacy admin account with full access.
+    if (list.length === 0) {
+      const profileRes = await fetch(
+        `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=id`,
+        {
+          headers: {
+            apikey: process.env.SUPABASE_SERVICE_ROLE_KEY!,
+            Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
+          },
+          cache: "no-store",
+        }
+      )
+      const profiles = profileRes.ok ? await profileRes.json() : []
+      if (Array.isArray(profiles) && profiles.length > 0) {
+        return NextResponse.redirect(new URL("/portal/statements", req.url))
+      }
+      return res
+    }
 
     // Resolve access across ALL rows for this email, most-permissive. If the
     // email has a duplicate/ambiguous record, the page layout still shows the
@@ -87,6 +101,8 @@ export async function middleware(req: NextRequest) {
     const activeRows = list.filter(u => u.active)
     // Every matching record is deactivated = block entirely.
     if (activeRows.length === 0) return NextResponse.redirect(new URL("/admin/login?deactivated=1", req.url))
+
+    if (!match) return res // dashboard / unmapped path: any active staff member
 
     const allowed = new Set<string>()
     for (const u of activeRows) for (const p of (u.allowed_pages || [])) allowed.add(String(p))

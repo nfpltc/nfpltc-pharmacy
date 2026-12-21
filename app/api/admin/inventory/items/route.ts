@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -23,6 +24,9 @@ function genBarcode(): string {
 
 // GET /api/admin/inventory/items?search=X&category=Y&status=low|all
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["inventory"])
+  if (denied) return denied
+
   try {
     const sb = admin()
     const { searchParams } = new URL(req.url)
@@ -74,6 +78,9 @@ export async function GET(req: NextRequest) {
 
 // POST — create item. Body: { name, category?, form?, strength?, reorder_threshold?, notes? }
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["inventory"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const name = String(body.name || "").trim()
@@ -101,6 +108,9 @@ export async function POST(req: NextRequest) {
 
 // PATCH — update item fields. Body: { id, ...fields }
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin(["inventory"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const id = String(body.id || "").trim()
@@ -121,6 +131,9 @@ export async function PATCH(req: NextRequest) {
 
 // DELETE — deactivate item (soft delete). ?id=XXX
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["inventory"])
+  if (denied) return denied
+
   try {
     const id = new URL(req.url).searchParams.get("id")?.trim()
     if (!id) return NextResponse.json({ error: "id required" }, { status: 400 })

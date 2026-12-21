@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 function admin() {
   return createClient(
@@ -14,6 +15,9 @@ function admin() {
 // Used by the admin page when a user clicks View on a row, so we don't
 // generate 1000+ signed URLs upfront on page load.
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["statements", "crm", "assistant"])
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url)
     const id = searchParams.get("id")

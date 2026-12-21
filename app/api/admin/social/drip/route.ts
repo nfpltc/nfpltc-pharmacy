@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/social/db"
 import { runAutoDrip } from "@/lib/social/auto-drip"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -8,6 +9,9 @@ export const maxDuration = 60
 
 // GET → current drip config + stats (unused image count, last drip date).
 export async function GET() {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const sb = supabaseAdmin()
 
   let config = { enabled: true, tone: "Warm & friendly" }
@@ -60,6 +64,9 @@ export async function GET() {
 
 // POST → update config or trigger a manual run.
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const b = await req.json().catch(() => ({}))
   const sb = supabaseAdmin()
 

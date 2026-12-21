@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { serviceIndex, statementServiceConfigured } from "@/lib/statements/service"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -30,6 +31,9 @@ function isoDate(mdY: string | null): string | null {
 // Fetches the uploaded bulk PDF, indexes it via the statement service, and
 // saves a batch + one customer_statements row per customer (page range).
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["statements"])
+  if (denied) return denied
+
   if (!statementServiceConfigured()) {
     return NextResponse.json({ error: "STATEMENT_SERVICE_URL not set (deploy the statement-service and set env vars)." }, { status: 500 })
   }

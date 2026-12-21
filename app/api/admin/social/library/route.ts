@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/social/db"
 import crypto from "node:crypto"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -15,6 +16,9 @@ async function ensureBucket(sb: any) {
 
 // GET → saved images, newest first.
 export async function GET() {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const sb = supabaseAdmin()
   const { data, error } = await sb
     .from("social_images")
@@ -30,6 +34,9 @@ export async function GET() {
 //   application/json { url, source? } → fetch a URL (AI/Unsplash) and re-host it
 // Both re-host into the public bucket so the URL is permanent for Buffer.
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const sb = supabaseAdmin()
   const ctype = req.headers.get("content-type") || ""
 
@@ -87,6 +94,9 @@ export async function POST(req: NextRequest) {
 
 // DELETE ?id= → remove from the library and storage.
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const sb = supabaseAdmin()
   const id = new URL(req.url).searchParams.get("id")
   if (!id) return NextResponse.json({ error: "id required" }, { status: 400 })

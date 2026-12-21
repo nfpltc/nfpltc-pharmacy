@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -10,6 +11,9 @@ const GROQ_MODEL = "openai/gpt-oss-120b"
 // POST { themes:[{label,count}], questions:[{text,count}] }
 // → { takeaways: string[] }  — short recommendations for improving the chatbot.
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["chats"])
+  if (denied) return denied
+
   const key = process.env.GROQ_API_KEY
   if (!key) return NextResponse.json({ error: "AI is not configured (GROQ_API_KEY)." }, { status: 500 })
   const b = await req.json().catch(() => ({}))

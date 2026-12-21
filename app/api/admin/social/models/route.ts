@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { MODEL_CATALOG, findModel, looksLikeVision, priceLabel, estimateCallCost } from "@/lib/social/models"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -11,6 +12,9 @@ const GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models"
 // know about them (vision support + price). Live ids come from Groq so a
 // retired model disappears from the dropdown on its own.
 export async function GET() {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const key = process.env.GROQ_API_KEY
   if (!key) return NextResponse.json({ error: "AI is not configured (GROQ_API_KEY).", models: [] }, { status: 500 })
 

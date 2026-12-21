@@ -6,6 +6,7 @@ import {
   formatBillingPeriodLabel,
   signUnsubscribeToken,
 } from "@/lib/statement-email"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const maxDuration = 60
@@ -39,6 +40,9 @@ function unsubSecret() {
 //   &include_missing_statement=1    -> include customers with no stmt for that period
 // =============================================================================
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["crm", "statements"])
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url)
     const period = (searchParams.get("period") || "").trim()
@@ -109,6 +113,9 @@ export async function GET(req: NextRequest) {
 // very large batches Resend's rate limits will slow us naturally.
 // =============================================================================
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["crm", "statements"])
+  if (denied) return denied
+
   try {
     const body = await req.json()
     const mode = body.mode as "bulk" | "single"

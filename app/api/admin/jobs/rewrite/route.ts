@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -11,6 +12,9 @@ const GROQ_MODEL = "openai/gpt-oss-120b"
 // Body: { field, content, job_title, department?, type? }
 // Returns: { result: string }
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["jobs"])
+  if (denied) return denied
+
   try {
     const groqKey = process.env.GROQ_API_KEY
     if (!groqKey) return NextResponse.json({ error: "AI not configured" }, { status: 500 })

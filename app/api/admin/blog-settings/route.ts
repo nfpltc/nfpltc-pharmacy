@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -16,6 +17,9 @@ const VALID_FREQ = ["daily", "weekly", "biweekly", "monthly"]
 
 // GET /api/admin/blog-settings — returns current settings + derived status
 export async function GET() {
+  const denied = await requireAdmin(["blog"])
+  if (denied) return denied
+
   try {
     const sb = admin()
     const { data } = await sb.from("blog_automation_settings").select("*").eq("id", 1).maybeSingle()
@@ -49,6 +53,9 @@ export async function GET() {
 // PATCH /api/admin/blog-settings — update settings
 // Body: { enabled?, frequency?, auto_publish? }
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin(["blog"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const updates: Record<string, any> = { updated_at: new Date().toISOString() }

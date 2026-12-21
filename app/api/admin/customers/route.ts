@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 function admin() {
   return createClient(
@@ -11,6 +12,9 @@ function admin() {
 
 // -------- GET: list customers with optional search --------
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["crm", "mail", "medication-tasks"])
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url)
     const search = searchParams.get("search")?.trim()
@@ -112,6 +116,9 @@ export async function GET(req: NextRequest) {
 
 // -------- POST: create one customer --------
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["crm", "mail", "medication-tasks"])
+  if (denied) return denied
+
   try {
     const body = await req.json()
     const sb = admin()
@@ -151,6 +158,9 @@ export async function POST(req: NextRequest) {
 
 // -------- PATCH: update one customer by account_number --------
 export async function PATCH(req: NextRequest) {
+  const denied = await requireAdmin(["crm", "mail", "medication-tasks"])
+  if (denied) return denied
+
   try {
     const body = await req.json()
     const accountNumber = String(body.account_number || "").trim()
@@ -189,6 +199,9 @@ export async function PATCH(req: NextRequest) {
 
 // -------- DELETE: remove one customer by account_number --------
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["crm", "mail", "medication-tasks"])
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url)
     const accountNumber = searchParams.get("account_number")?.trim()

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -14,6 +15,9 @@ function admin() {
 
 // GET /api/admin/medication-tasks/batches — list recent import batches
 export async function GET() {
+  const denied = await requireAdmin(["medication-tasks"])
+  if (denied) return denied
+
   try {
     const sb = admin()
     const { data: batches, error } = await sb
@@ -43,6 +47,9 @@ export async function GET() {
 // DELETE /api/admin/medication-tasks/batches?id=XXX
 // Deletes ALL tasks belonging to this import batch, then the batch record itself.
 export async function DELETE(req: NextRequest) {
+  const denied = await requireAdmin(["medication-tasks"])
+  if (denied) return denied
+
   try {
     const id = new URL(req.url).searchParams.get("id")?.trim()
     if (!id) return NextResponse.json({ error: "id required" }, { status: 400 })

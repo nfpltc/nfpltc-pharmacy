@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { renderStatementEmail, renderOverdueEmail, formatBillingPeriodLabel, signUnsubscribeToken } from "@/lib/statement-email"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -29,6 +30,9 @@ const NOT_AVAILABLE = { available: false, error: "This email's body isn't availa
 
 // GET /api/admin/mail/body?id=el_<uuid> | sl_<uuid>
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["mail"])
+  if (denied) return denied
+
   const sb = admin()
   const raw = new URL(req.url).searchParams.get("id") || ""
   const us = raw.indexOf("_")

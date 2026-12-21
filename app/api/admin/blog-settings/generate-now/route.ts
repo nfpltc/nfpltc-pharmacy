@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { generateOneBlogPost } from "@/lib/blog-automation"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const maxDuration = 60
@@ -11,6 +12,9 @@ export const dynamic = "force-dynamic"
 // Generates one blog post immediately, bypassing the schedule gate.
 // Used by the "Generate Now" button on the Blog admin page.
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["blog"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
 

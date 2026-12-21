@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { serviceExtract } from "@/lib/statements/service"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -20,6 +21,9 @@ function admin() {
 // Admin-only (behind the protected admin area, like /sign). Extracts a bulk
 // statement's page range on demand and streams it so admins can preview it.
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["statements", "finance"])
+  if (denied) return denied
+
   const id = new URL(req.url).searchParams.get("id")
   if (!id) return NextResponse.json({ error: "id required" }, { status: 400 })
   try {

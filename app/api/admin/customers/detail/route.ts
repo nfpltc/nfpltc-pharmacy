@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -19,6 +20,9 @@ function admin() {
 //   - email_history (all statement emails sent to them)
 // Used by the CRM expandable row in the admin customers page.
 export async function GET(req: NextRequest) {
+  const denied = await requireAdmin(["crm"])
+  if (denied) return denied
+
   try {
     const { searchParams } = new URL(req.url)
     const account = searchParams.get("account_number")?.trim()

@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js"
 import { renderHealthTemplate, PHOTO_TEMPLATES, type HealthTemplate } from "@/lib/social/health-image-templates"
 import { renderHtmlToImage, hctiConfigured } from "@/lib/social/render-image"
 import { fetchStockPhoto } from "@/lib/social/stock-photo"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -25,6 +26,9 @@ function admin() {
 //   { mode: "ai", prompt }                           -> fal.ai Flux
 // Returns { image_url } (re-hosted in the Supabase `images` bucket).
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   try {
     const body = await req.json().catch(() => ({}))
     const mode = body.mode === "ai" ? "ai" : "template"

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -61,6 +62,9 @@ function windowStats(questions: Q[], startMs: number) {
 
 // GET /api/admin/chats/analytics → top customer questions & themes by window.
 export async function GET() {
+  const denied = await requireAdmin(["chats"])
+  if (denied) return denied
+
   const sb = admin()
   const now = Date.now()
   const d = new Date(now)

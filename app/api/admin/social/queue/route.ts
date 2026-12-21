@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/social/db"
 import { fireQueueItem, processDue, type QueueRow } from "@/lib/social/queue-runner"
+import { requireAdmin } from "@/lib/admin-guard"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -8,6 +9,9 @@ export const maxDuration = 60
 
 // GET /api/admin/social/queue → all queued posts, soonest first.
 export async function GET() {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const { data, error } = await supabaseAdmin()
     .from("social_queue")
     .select("*")
@@ -22,6 +26,9 @@ export async function GET() {
 //   post-now     { id }
 //   process-due  {}
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(["social"])
+  if (denied) return denied
+
   const b = await req.json().catch(() => ({}))
   const action = b.action
   const sb = supabaseAdmin()
