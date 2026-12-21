@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation"
 import {
   LayoutDashboard, Bot, MessageCircle, UserCheck, CreditCard, Syringe,
   MessageSquare, Briefcase, Users, BookOpen, UsersRound, FileStack,
-  Pill, Package, ShieldCheck, ExternalLink, Share2, Settings, Wallet, Mail, ClipboardList
+  Pill, Package, ShieldCheck, ExternalLink, Share2, Settings, Wallet, Mail, ClipboardList, BookOpenCheck
 } from "lucide-react"
 
 const NAV = [
@@ -24,6 +24,7 @@ const NAV = [
   { href: "/admin/medication-tasks", label: "Medication Tasks", icon: Pill,            key: "medication-tasks" },
   { href: "/admin/inventory",        label: "Inventory",        icon: Package,         key: "inventory" },
   { href: "/admin/settings",         label: "Settings",         icon: Settings,        key: "settings" },
+  { href: "/admin/guide",            label: "Agent guide",      icon: BookOpenCheck,   key: "guide" },
 ]
 
 export default function AdminSidebar({ allowedPages }: { allowedPages: string[] | null }) {
@@ -31,7 +32,7 @@ export default function AdminSidebar({ allowedPages }: { allowedPages: string[] 
 
   const visible = allowedPages === null
     ? NAV
-    : NAV.filter(n => n.key === "dashboard" || allowedPages.includes(n.key))
+    : NAV.filter(n => n.key === "dashboard" || n.key === "guide" || allowedPages.includes(n.key))
 
   const isActive = (href: string) => {
     if (href === "/admin") return pathname === "/admin"

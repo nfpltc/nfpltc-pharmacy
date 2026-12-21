@@ -63,7 +63,7 @@ export default function AdminContactsPage() {
 
   return (
     <div>
-        {msg && <div className={`mb-6 flex items-center justify-between rounded-lg border p-4 text-sm ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-red-200 bg-red-50 text-red-700"}`}><span>{msg.text}</span><button onClick={() => setMsg(null)}>×</button></div>}
+        {msg && <div className={`mb-6 flex items-center justify-between rounded-lg border p-4 text-sm ${msg.ok ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-red-200 bg-red-50 text-red-700"}`}><span>{msg.text}</span><button onClick={() => setMsg(null)} aria-label="Dismiss notice">×</button></div>}
 
         <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[{ l: "Total", v: items.length, c: "text-gray-900" }, { l: "New", v: nc, c: "text-blue-600" },
@@ -94,16 +94,16 @@ export default function AdminContactsPage() {
                   <td className="px-4 py-4 text-sm"><a href={`mailto:${c.email}`} className="text-blue-600 hover:underline">{c.email}</a></td>
                   <td className="px-4 py-4 text-sm text-gray-600 max-w-xs truncate">{c.message}</td>
                   <td className="px-4 py-4">
-                    <select value={c.status} onChange={e => updateStatus(c.id, e.target.value)} className={`rounded-lg px-2 py-1 text-xs font-medium border-0 ${statusColors[c.status] || "bg-gray-100"}`}>
+                    <select aria-label={`Status for ${c.first_name} ${c.last_name}`} value={c.status} onChange={e => updateStatus(c.id, e.target.value)} className={`rounded-lg px-2 py-1 text-xs font-medium border-0 ${statusColors[c.status] || "bg-gray-100"}`}>
                       <option value="new">New</option><option value="read">Read</option><option value="replied">Replied</option><option value="archived">Archived</option>
                     </select>
                   </td>
                   <td className="px-4 py-4 text-sm text-gray-500">{fmt(c.created_at)}</td>
                   <td className="px-4 py-4 text-right">
                     <div className="flex justify-end gap-1">
-                      <button onClick={() => view(c)} className="rounded-lg p-2 text-gray-400 hover:bg-emerald-50 hover:text-emerald-600" title="View">👁️</button>
-                      <a href={`mailto:${c.email}?subject=Re: Your message to North Falmouth Pharmacy`} onClick={() => updateStatus(c.id, "replied")} className="rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600" title="Reply">↩️</a>
-                      <button onClick={() => del(c.id)} className="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600" title="Delete">🗑️</button>
+                      <button onClick={() => view(c)} className="rounded-lg p-2 text-gray-400 hover:bg-emerald-50 hover:text-emerald-600" title="View" aria-label={`View message from ${c.first_name} ${c.last_name}`}>👁️</button>
+                      <a href={`mailto:${c.email}?subject=Re: Your message to North Falmouth Pharmacy`} onClick={() => updateStatus(c.id, "replied")} className="rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600" title="Reply" aria-label={`Reply to ${c.first_name} ${c.last_name} in mail app and mark as Replied`}>↩️</a>
+                      <button onClick={() => del(c.id)} className="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600" title="Delete" aria-label={`Delete message from ${c.first_name} ${c.last_name}`}>🗑️</button>
                     </div>
                   </td>
                 </tr>))}</tbody>
